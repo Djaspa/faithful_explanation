@@ -71,7 +71,47 @@ On BoolQ, all methods achieve near-random accuracy due to 512-token truncation o
 
 \chapter{Introduction}
 \label{ch:intro}
-TODO
+
+\section{The Accuracy-Faithfulness Gap}
+\label{sec:intro-gap}
+
+Modern transformer-based models routinely achieve 80\%+ accuracy on standard NLP benchmarks, yet their explanations---whether post-hoc saliency maps, attention visualizations, or supervised rationale extractions---frequently fail faithfulness tests.
+Prior work documents this gap: models achieve ${\sim}78$\% answer accuracy but only ${\sim}43$\% explanation sufficiency on the ERASER benchmark~\cite{deyoung2020eraser}.
+The explanation ``looks right'' to humans (high plausibility) but does not actually reflect the model's decision process (low faithfulness).
+
+This distinction between plausibility and faithfulness is critical.
+Plausible but unfaithful explanations can be more dangerous than no explanation at all, as they create false confidence in model behavior~\cite{jacovi2020faithfully,turpin2023unfaithful}.
+
+\section{Gap in the Literature}
+\label{sec:intro-litgap}
+
+Most recent work on faithful explanations falls into two categories:
+
+\begin{enumerate}
+  \item \textbf{Inference-time methods}---prompting strategies, self-consistency checks, and post-hoc attribution techniques applied after a model is trained.
+        These are limited by the model's already-learned representations.
+
+  \item \textbf{Faithful-by-construction architectures}---pipeline designs (e.g., FRESH~\cite{jain2020fresh}) that enforce faithfulness structurally but sacrifice joint optimization and often lose accuracy.
+\end{enumerate}
+
+A third approach---\textbf{training-time faithfulness regularization}---remains underexplored.
+No systematic study applies modern transformers with explicit faithfulness loss terms across the full ERASER benchmark suite.
+This is the gap our work addresses.
+
+\section{Contributions}
+\label{sec:intro-contributions}
+
+This thesis makes the following contributions:
+
+\begin{enumerate}
+  \item A \textbf{novel multi-objective training loss} that regularizes for sufficiency and comprehensiveness during training, requiring no gold rationale annotations.
+
+  \item A \textbf{differentiable rationale extractor} using Gumbel-Softmax straight-through estimation, enabling end-to-end optimization.
+
+  \item \textbf{Systematic evaluation} across 2 ERASER task types (sentiment, QA) with 2 architecture families (encoder, decoder-only with LoRA), validated by perturbation metrics and NAOPC normalization.
+
+  \item Adoption of \textbf{Normalized AOPC}~\cite{edin2025naopc} for reliable cross-model comparison---the first application of this normalization to ERASER.
+\end{enumerate}
 
 \chapter{Related Work}
 \label{ch:related}

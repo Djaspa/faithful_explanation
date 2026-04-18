@@ -10,7 +10,7 @@ Ranked most-impactful → least. One task per loop.
 Source of truth: `notes/experiment-report.md` (v0.6). Do NOT rewrite content; port faithfully, then improve LaTeX formatting only.
 
 - [x] **Port Abstract** — `notes/experiment-report.md` Abstract → `thesis_wip.tex` `\begin{abstract}`. Keep TL;DR numbers exact.
-- [ ] **Port Chapter 1 Introduction** — frame gap (accuracy ≫ sufficiency), thesis statement, contributions list.
+- [x] **Port Chapter 1 Introduction** — frame gap (accuracy ≫ sufficiency), thesis statement, contributions list.
 - [ ] **Port Chapter 2 Related Work** — group citations (faithfulness metrics, rationale extractors, ERASER, contrastive methods). Add every cite to `references.bib` with stable keys. Verify each key resolves on build.
 - [ ] **Port Chapter 3 Method** — formal objective `L = L_pred + λ_s·L_suff + λ_c·L_comp + λ_r·L_sparsity + λ_k·L_contiguity`. Use `amsmath` + `align`. Include Gumbel-Softmax extractor equations + three-view forward pass pseudocode (`algorithm`/`algpseudocode`).
 - [ ] **Port Chapter 4 Experimental Setup** — datasets (Movies/BoolQ/e-SNLI-50% table), backbones (RoBERTa-base, Qwen2.5-0.5B+LoRA r=16/α=32), training hyperparams, evaluation protocol, success gate definition.
