@@ -1,0 +1,102 @@
+\documentclass[11pt,a4paper,oneside]{report}
+
+% --- Encoding & fonts ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% --- Geometry & layout ---
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Math ---
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+
+% --- Graphics & tables ---
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{siunitx}
+
+% --- Algorithms & code ---
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single}
+
+% --- Bibliography (biblatex + biber) ---
+\usepackage[backend=biber,style=numeric-comp,sorting=none,maxbibnames=99]{biblatex}
+\addbibresource{references.bib}
+
+% --- Cross-refs & hyperlinks (load hyperref last before cleveref) ---
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% --- Theorem environments ---
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{proposition}{Proposition}[chapter]
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}{Lemma}[chapter]
+
+% --- Title metadata ---
+\title{Closing the Accuracy-Faithfulness Gap:\\Training-Time Faithfulness Regularization on ERASER}
+\author{Andrew Kravchenko}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+State-of-the-art NLP models achieve strong task accuracy but produce explanations whose faithfulness---the degree to which the explanation reflects the model's actual reasoning---significantly lags behind.
+We introduce a novel training objective that directly regularizes for explanation faithfulness during training, without requiring gold rationale annotations.
+Our method jointly optimizes prediction loss, sufficiency loss (the rationale alone must be predictive), comprehensiveness loss (the complement must not be), and structural regularizers encouraging sparse, contiguous rationale selections.
+We evaluate on two ERASER benchmark tasks---sentiment analysis (MovieReviews) and question answering (BoolQ)---using both an encoder (RoBERTa-base) and a decoder-only LM (Qwen2.5-0.5B with LoRA).
+Against three baselines---a vanilla classifier with post-hoc saliency, a supervised rationale model, and a FRESH-lite faithful-by-construction pipeline---we report Normalized AOPC (NAOPC) for reliable cross-model comparison.
+
+On MovieReviews, the novel method with Qwen2.5-0.5B achieves the best faithfulness balance among high-accuracy models: sufficiency of 0.180 (9\,pts better than B0) and comprehensiveness of 0.264 (10\,pts better than B0), while maintaining 91.2\% accuracy.
+However, the method's effectiveness is backbone-dependent---RoBERTa shows a sufficiency-dominated collapse pattern.
+On BoolQ, all methods achieve near-random accuracy due to 512-token truncation of long passages, limiting faithfulness conclusions.
+\end{abstract}
+
+\tableofcontents
+
+\chapter{Introduction}
+\label{ch:intro}
+TODO
+
+\chapter{Related Work}
+\label{ch:related}
+TODO
+
+\chapter{Method}
+\label{ch:method}
+TODO
+
+\chapter{Experimental Setup}
+\label{ch:setup}
+TODO
+
+\chapter{Results}
+\label{ch:results}
+TODO
+
+\chapter{Discussion}
+\label{ch:discussion}
+TODO
+
+\chapter{Conclusion}
+\label{ch:conclusion}
+TODO
+
+\printbibliography
+
+\end{document}
