@@ -185,7 +185,115 @@ Recent work (PATCH~\cite{patch2025gumbel}) has demonstrated Gumbel-Softmax for l
 
 \chapter{Method}
 \label{ch:method}
-TODO
+
+\section{Problem Setup}
+\label{sec:method-setup}
+
+Given input text $x = (x_1, \ldots, x_T)$ with label $y$, we seek a model that simultaneously:
+\begin{enumerate}
+  \item Predicts $y$ accurately from $x$.
+  \item Extracts a binary rationale mask $z \in \{0,1\}^T$ where $z_t = 1$ indicates token $x_t$ is part of the rationale.
+  \item Ensures $z$ is \textbf{faithful}: the rationale alone suffices for the prediction, and the complement does not.
+\end{enumerate}
+
+\section{Architecture}
+\label{sec:method-arch}
+
+\paragraph{Encoder backbone.}
+A pretrained transformer encoder $f_\theta$ (RoBERTa-base, 125M params) produces hidden states $H = f_\theta(x) \in \mathbb{R}^{T \times d}$.
+
+\paragraph{Classification head.}
+A linear layer $g_\phi$ maps the \texttt{[CLS]} representation to class logits: $\hat{y} = g_\phi(H_0)$.
+
+\paragraph{Rationale extractor.}
+A per-token binary head $e_\psi\colon \mathbb{R}^d \to \{0,1\}$ produces the rationale mask.
+During training, we use \textbf{Gumbel-Softmax with straight-through estimation}~\cite{jang2017gumbel} to maintain differentiability:
+\begin{equation}
+  z_t = \operatorname{ST\text{-}GumbelSoftmax}\bigl(e_\psi(H_t);\, \tau\bigr)
+  \label{eq:gumbel}
+\end{equation}
+where $\tau$ is a temperature parameter annealed from 1.0 to 0.1 during training.
+
+\paragraph{Three-view training.}
+The shared encoder is applied to three masked views of the input:
+\begin{enumerate}
+  \item \textbf{Full view:} $x$ (all tokens).
+  \item \textbf{Rationale view:} $x \odot z$ (rationale tokens only, rest padded).
+  \item \textbf{Complement view:} $x \odot (1 - z)$ (non-rationale tokens only).
+\end{enumerate}
+
+\Cref{alg:three-view} summarizes the forward pass.
+
+\begin{algorithm}[t]
+\caption{Three-view forward pass}\label{alg:three-view}
+\begin{algorithmic}[1]
+\Require Input tokens $x$, label $y$, temperature $\tau$
+\State $H \gets f_\theta(x)$ \Comment{Encode full input}
+\State $z_t \gets \operatorname{ST\text{-}GumbelSoftmax}(e_\psi(H_t);\, \tau) \quad \forall\, t$ \Comment{Sample rationale mask}
+\State $\hat{y}_{\text{full}} \gets g_\phi(H_0)$ \Comment{Full-view logits}
+\State $H^{(r)} \gets f_\theta(x \odot z)$ \Comment{Encode rationale view}
+\State $\hat{y}_{\text{rat}} \gets g_\phi(H^{(r)}_0)$ \Comment{Rationale-view logits}
+\State $H^{(c)} \gets f_\theta(x \odot (1-z))$ \Comment{Encode complement view}
+\State $\hat{y}_{\text{comp}} \gets g_\phi(H^{(c)}_0)$ \Comment{Complement-view logits}
+\State \Return $\hat{y}_{\text{full}},\; \hat{y}_{\text{rat}},\; \hat{y}_{\text{comp}},\; z$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Training Objective}
+\label{sec:method-loss}
+
+The total loss combines prediction accuracy with four faithfulness and structural regularizers:
+\begin{equation}
+  \mathcal{L} = \mathcal{L}_{\text{pred}}
+    + \lambda_s \cdot \mathcal{L}_{\text{suff}}
+    + \lambda_c \cdot \mathcal{L}_{\text{comp}}
+    + \lambda_r \cdot \mathcal{L}_{\text{sparsity}}
+    + \lambda_k \cdot \mathcal{L}_{\text{contiguity}}
+  \label{eq:total-loss}
+\end{equation}
+
+\paragraph{Prediction loss} (standard cross-entropy on full input):
+\begin{equation}
+  \mathcal{L}_{\text{pred}} = \operatorname{CE}\bigl(g_\phi(f_\theta(x)_0),\; y\bigr)
+  \label{eq:pred-loss}
+\end{equation}
+
+\paragraph{Sufficiency loss} (rationale alone must predict correctly):
+\begin{equation}
+  \mathcal{L}_{\text{suff}} = \operatorname{CE}\bigl(g_\phi(f_\theta(x \odot z)_0),\; y\bigr)
+  \label{eq:suff-loss}
+\end{equation}
+
+\paragraph{Comprehensiveness loss} (complement should be uninformative---push toward uniform):
+\begin{equation}
+  \mathcal{L}_{\text{comp}} = \operatorname{KL}\!\bigl(\mathcal{U} \;\|\; \operatorname{softmax}(g_\phi(f_\theta(x \odot (1-z))_0))\bigr)
+  \label{eq:comp-loss}
+\end{equation}
+
+\paragraph{Sparsity loss} (encourage compact rationales):
+\begin{equation}
+  \mathcal{L}_{\text{sparsity}} = \left(\frac{1}{T}\sum_{t} z_t - \rho\right)^{\!2}
+  \label{eq:sparsity-loss}
+\end{equation}
+where $\rho$ is the target selection ratio (hyperparameter).
+
+\paragraph{Contiguity loss} (penalize fragmented selections, encourage spans):
+\begin{equation}
+  \mathcal{L}_{\text{contiguity}} = \frac{1}{T-1}\sum_{t=1}^{T-1} |z_t - z_{t+1}|
+  \label{eq:contiguity-loss}
+\end{equation}
+
+\paragraph{Key property.}
+This objective requires \textbf{no gold rationale annotations}.
+The rationale mask is learned end-to-end via the Gumbel-Softmax extractor, guided only by the faithfulness losses.
+This differentiates our method from the supervised rationale baseline (B1), which trains against human annotations.
+
+\section{Decoder-Only Adaptation}
+\label{sec:method-decoder}
+
+For the decoder-only backbone, we use \textbf{LoRA}~\cite{hu2022lora} with rank~16 on Qwen2.5-0.5B (0.5B params, ${\sim}$2M trainable).
+The model processes the input as a prompt and produces classification logits from the final token position.
+The rationale extractor and three-view loss apply identically, with the rationale mask computed over the input token positions (excluding the prompt template).
 
 \chapter{Experimental Setup}
 \label{ch:setup}
