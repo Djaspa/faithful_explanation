@@ -297,7 +297,219 @@ The rationale extractor and three-view loss apply identically, with the rational
 
 \chapter{Experimental Setup}
 \label{ch:setup}
-TODO
+
+\section{Datasets}
+\label{sec:setup-datasets}
+
+All datasets are from the ERASER benchmark~\cite{deyoung2020eraser}, chosen to cover distinct NLP task types.
+\Cref{tab:datasets} summarizes their statistics.
+
+\begin{table}[t]
+  \centering
+  \caption{Dataset statistics. Avg tokens and rationale coverage are computed over training splits.}
+  \label{tab:datasets}
+  \begin{tabular}{@{}llcrrrcS[table-format=2.1]@{}}
+    \toprule
+    Dataset & Task & Classes & Train & Val & Test & Avg tokens & {Rat.\ cov.\ (\%)} \\
+    \midrule
+    MovieReviews & Sentiment  & 2 & 1{,}600 & 200 & 199 & 773 & 9.3 \\
+    BoolQ        & Yes/No QA  & 2 & 6{,}363 & 1{,}491 & 2{,}807 & 3{,}650 & 6.6 \\
+    e-SNLI (50\%) & NLI       & 3 & 274{,}654 & 9{,}823 & 9{,}807 & 20 & 21.3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{MovieReviews} provides long movie reviews with human-annotated evidence spans for sentiment.
+The dataset is perfectly balanced (50/50 NEG/POS).
+
+\textbf{BoolQ} contains yes/no questions paired with Wikipedia passages.
+Passages are long (avg 3{,}650 tokens), requiring truncation to 512 subword tokens.
+Rationale coverage is low (6.6\%), reflecting that answers are typically supported by a small portion of the passage.
+
+\textbf{e-SNLI} extends SNLI with human-annotated ``highlights'' on both premise and hypothesis indicating evidence for the entailment/neutral/contradiction classification.
+We use a 50\% stratified subsample of the training set (seed~42) due to compute budget constraints; validation and test sets are used in full.
+The 3-class balanced design tests whether our method generalizes beyond binary classification.
+
+All inputs are tokenized to a maximum of 512 subword tokens using the RoBERTa tokenizer.
+Rationale masks are aligned from whitespace-level annotations to subword positions using word-to-token ID mapping: all subword tokens belonging to a rationale-marked word inherit the rationale label.
+
+\section{Models}
+\label{sec:setup-models}
+
+\subsection{Baselines}
+
+\Cref{tab:baselines} summarizes the three baselines.
+
+\begin{table}[t]
+  \centering
+  \caption{Baseline methods.}
+  \label{tab:baselines}
+  \begin{tabular}{@{}clll@{}}
+    \toprule
+    ID & Method & Rationale source & Training signal \\
+    \midrule
+    B0 & Vanilla classifier & Post-hoc (grad $\times$ input, top-20\%) & Prediction loss only \\
+    B1 & Supervised rationale & Trained head (token-level sigmoid) & Prediction + BCE on gold rationales \\
+    B2 & FRESH-lite & Faithful-by-construction pipeline & Support phase $\to$ predict phase \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{B0 --- Vanilla Classifier.}
+Standard RoBERTa-base fine-tuned with cross-entropy.
+Rationales are extracted post-hoc via gradient $\times$ input saliency, selecting the top 20\% of tokens by absolute attribution score.
+This represents the most common approach in practice.
+
+\paragraph{B1 --- Supervised Rationale.}
+Dual-head model: classification head + per-token binary rationale predictor.
+The rationale head is trained with binary cross-entropy against gold ERASER annotations.
+This requires gold rationale labels (our method does not).
+
+\paragraph{B2 --- FRESH-lite.}
+Simplified faithful-by-construction pipeline inspired by FRESH~\cite{jain2020fresh}.
+Two-phase training: (1)~\textbf{Support phase} trains the encoder on full inputs; (2)~\textbf{Predict phase} trains a predictor that receives only the top-20\% tokens identified by the support model's saliency.
+Both phases share the same encoder backbone (reducing FRESH's 3-model cost).
+Faithful by construction: the predictor literally cannot access non-rationale tokens.
+
+\paragraph{Note on B3~\cite{lei2016rationalizing} --- dropped from scope.}
+The classic generator-encoder with REINFORCE training was excluded because: (a)~REINFORCE is high-variance and requires extensive hyperparameter tuning that would disproportionately consume the compute budget; (b)~the design space is already spanned by B1 (supervised rationale discovery) and B2 (unsupervised, faithful-by-construction).
+
+\subsection{Novel Method}
+
+\textbf{Faithful Classifier.}
+Our method (\cref{ch:method}) with the best hyperparameter configuration selected by the pilot sweep (\cref{sec:results-pilot}).
+Rationale masks are learned end-to-end via Gumbel-Softmax, guided by the multi-objective faithfulness loss.
+No gold rationale annotations are used during training.
+
+\subsection{Backbone Variants}
+
+All methods are trained with two backbones:
+\begin{itemize}
+  \item \textbf{RoBERTa-base} (125M params) --- standard encoder, the primary architecture.
+  \item \textbf{Qwen2.5-0.5B + LoRA}~\cite{hu2022lora} (rank~16, ${\sim}$2M trainable) --- decoder-only LM, testing generalization to modern autoregressive architectures.
+\end{itemize}
+
+\section{Training Details}
+\label{sec:setup-training}
+
+\Cref{tab:hyperparams} lists shared hyperparameters.
+\Cref{tab:novel-hyperparams} lists the novel method's regularizer weights selected via pilot sweep.
+
+\begin{table}[t]
+  \centering
+  \caption{Shared training hyperparameters.}
+  \label{tab:hyperparams}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Hyperparameter & Value \\
+    \midrule
+    Optimizer & AdamW (weight decay = 0.01) \\
+    Learning rate & $2 \times 10^{-5}$ \\
+    LR schedule & Linear warmup (10\% of steps) + linear decay \\
+    Max sequence length & 512 subword tokens \\
+    Batch size & 8 \\
+    Max epochs & 5 \\
+    Early stopping & Patience 3 (on val accuracy) \\
+    Gradient clipping & Max norm 1.0 \\
+    Seeds & 42 (all cells), 1337 (headline cells only) \\
+    Gumbel temperature & $1.0 \to$ annealed by $\times 0.95$ per epoch \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Novel method hyperparameters (selected via pilot sweep, \cref{sec:results-pilot}).}
+  \label{tab:novel-hyperparams}
+  \begin{tabular}{@{}clS[table-format=1.1]@{}}
+    \toprule
+    Parameter & Description & {Value} \\
+    \midrule
+    $\lambda_s$ & Sufficiency loss weight & 1.0 \\
+    $\lambda_c$ & Comprehensiveness loss weight & 1.0 \\
+    $\lambda_r$ & Sparsity loss weight & 0.5 \\
+    $\lambda_k$ & Contiguity loss weight & 0.1 \\
+    $\rho$ & Target rationale ratio & 0.40 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Evaluation Protocol}
+\label{sec:setup-eval}
+
+\subsection{Faithfulness Metrics (Perturbation-Based)}
+
+All metrics are computed on the test set using the model's own predicted rationale mask (not gold rationales).
+For B0, the rationale is the top-20\% tokens by gradient $\times$ input saliency.
+
+\begin{itemize}
+  \item \textbf{Sufficiency} --- $\text{Suff}(x, r) = P(\hat{y} \mid x) - P(\hat{y} \mid r)$ \quad (lower = better).
+  \item \textbf{Comprehensiveness} --- $\text{Comp}(x, r) = P(\hat{y} \mid x) - P(\hat{y} \mid x \setminus r)$ \quad (higher = better).
+  \item \textbf{AOPC} --- Area over the deletion curve across 5 bins (10\%, 30\%, 50\%, 70\%, 90\%).
+  \item \textbf{NAOPC} --- Normalized AOPC following Edin et al.~\cite{edin2025naopc}, dividing by model-specific confidence bounds for valid cross-model comparison.
+\end{itemize}
+
+\subsection{Plausibility Metric (Sanity Check Only)}
+
+\textbf{Token F1} --- Token-level F1 between predicted rationale and gold rationale annotations.
+Reported for reference but \emph{not} used as a faithfulness metric (plausibility $\neq$ faithfulness).
+
+\subsection{Causal Intervention Tests}
+
+Three tests validate that the rationale has a causal relationship with the model's prediction:
+
+\begin{enumerate}
+  \item \textbf{Early Answering Probe.}
+    The input is truncated to prefixes of 25\%, 50\%, and 75\% of the original length.
+    A faithful model should change its prediction when critical rationale tokens are truncated; a model relying on shortcuts will maintain its prediction from short prefixes.
+    We report the \textbf{prediction stability} (fraction of examples with unchanged prediction) at each prefix length.
+
+  \item \textbf{Input Reduction.}
+    Non-rationale tokens are iteratively removed in random order.
+    A faithful model should maintain its prediction because its rationale tokens are preserved.
+    We report the \textbf{average steps to flip} and \textbf{flip rate} (fraction of examples where the prediction changes).
+
+  \item \textbf{Rationale Intervention.}
+    All rationale tokens are replaced with \texttt{[PAD]}.
+    A faithful model should change its prediction when its rationale is removed.
+    We report the \textbf{label flip rate} (higher = more faithful) and \textbf{average probability drop} of the originally predicted class.
+\end{enumerate}
+
+\paragraph{Interpretation.}
+A model passes a causal test if its rationale demonstrably controls the prediction:
+\begin{itemize}
+  \item Early answering: prediction should be \emph{unstable} at short prefixes (low stability = good).
+  \item Input reduction: prediction should be \emph{stable} when non-rationale tokens are removed (high steps / low flip rate = good).
+  \item Rationale intervention: prediction should \emph{flip} when rationale is removed (high flip rate = good).
+\end{itemize}
+
+\subsection{Statistical Rigor}
+
+\begin{itemize}
+  \item All point estimates are accompanied by \textbf{bootstrap 95\% confidence intervals} (1{,}000 resamples).
+  \item Headline comparisons use \textbf{paired bootstrap tests} to assess significance.
+  \item Multi-seed runs (seeds 42, 1337) on headline cells provide variance estimates.
+\end{itemize}
+
+\section{Compute Budget}
+\label{sec:setup-compute}
+
+\begin{table}[t]
+  \centering
+  \caption{Compute resource allocation.}
+  \label{tab:compute}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Resource & Allocation \\
+    \midrule
+    Local (Apple Silicon, MPS) & Pilot sweep, evaluation, reporting \\
+    RunPod RTX 3090 (24\,GB, \$0.22/hr) & All 24 main training cells \\
+    Total GPU budget & \$10 (${\sim}$45 GPU-hours) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+This budget-constrained design is deliberate: we demonstrate that meaningful faithfulness research can be conducted at low cost using modern efficient hardware.
 
 \chapter{Results}
 \label{ch:results}
