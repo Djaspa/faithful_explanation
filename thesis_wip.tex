@@ -115,7 +115,73 @@ This thesis makes the following contributions:
 
 \chapter{Related Work}
 \label{ch:related}
-TODO
+
+\section{Faithfulness Metrics}
+\label{sec:rw-metrics}
+
+The ERASER benchmark~\cite{deyoung2020eraser} established \textbf{sufficiency} and \textbf{comprehensiveness} as the standard faithfulness metrics for extractive rationales:
+
+\begin{itemize}
+  \item \textbf{Sufficiency:} The probability drop when using only the rationale as input, averaged over examples. Lower values indicate the rationale is sufficient for the prediction:
+  \begin{equation}
+    \text{Suff} = \frac{1}{N}\sum_{i} P(\hat{y}_i \mid x_i) - P(\hat{y}_i \mid r_i)
+  \end{equation}
+
+  \item \textbf{Comprehensiveness:} The probability drop when removing the rationale, keeping only the complement. Higher values indicate the rationale contains the causally important information:
+  \begin{equation}
+    \text{Comp} = \frac{1}{N}\sum_{i} P(\hat{y}_i \mid x_i) - P(\hat{y}_i \mid x_i \setminus r_i)
+  \end{equation}
+
+  \item \textbf{AOPC (Area Over Perturbation Curve):} Integrates sufficiency/comprehensiveness across multiple deletion fractions, providing a more robust aggregate score.
+\end{itemize}
+
+Edin et al.~\cite{edin2025naopc} demonstrated that raw AOPC scores are unreliable for cross-model comparison due to model-specific scaling effects.
+Their \textbf{Normalized AOPC (NAOPC)} corrects for this by normalizing against model-specific bounds, which we adopt in our evaluation.
+
+\section{Post-hoc Explanation Methods}
+\label{sec:rw-posthoc}
+
+Post-hoc methods extract explanations from an already-trained model:
+
+\begin{itemize}
+  \item \textbf{Gradient-based saliency} (gradient $\times$ input; Simonyan et al.~\cite{simonyan2014deep})---fast but shown to be adversarially manipulable and weakly correlated with true feature importance~\cite{jain2019attention,adebayo2018sanity}.
+
+  \item \textbf{Attention-based explanations}---attention weights do not reliably indicate feature importance~\cite{jain2019attention,wiegreffe2019attention}.
+
+  \item \textbf{LIME/SHAP}---model-agnostic but rely on out-of-distribution perturbations, causing instability~\cite{alvarez2018robustness}.
+\end{itemize}
+
+These methods are inherently limited: they explain a model that was never trained to be explainable.
+Our B0 baseline uses gradient $\times$ input saliency as the representative post-hoc method.
+
+\section{Faithful-by-Construction Methods}
+\label{sec:rw-faithful}
+
+\textbf{Rationalizing Neural Predictions}~\cite{lei2016rationalizing} introduced the generator-encoder framework with REINFORCE-trained discrete rationale selection.
+While principled, REINFORCE has high variance and is difficult to tune.
+
+\textbf{FRESH}~\cite{jain2020fresh} improved on this with a three-stage pipeline---support model $\to$ extractor $\to$ predictor---achieving faithful-by-construction explanations.
+However, the pipeline design prevents joint optimization and requires training three separate models.
+Our B2 baseline implements a simplified (``FRESH-lite'') version with shared backbone to reduce computational cost.
+
+\section{Training-Time Faithfulness Interventions}
+\label{sec:rw-training}
+
+\textbf{EC-finetuning}~\cite{chuang2024ecfinetuning} introduced explanation-consistency loss for reliability across related inputs, but targets consistency rather than sufficiency/comprehensiveness directly.
+
+Doi et al.~\cite{doi2025pseudofaithful} showed that continual training on pseudo-faithful erasure-based explanations improves faithfulness by 0.09--0.29 points and generalizes across explanation styles.
+This validates the training-time intervention approach but uses an indirect signal (pseudo-explanations from another method) rather than direct faithfulness optimization.
+
+\textbf{RAFT}~\cite{raft2026reasoning} uses a reasoning-discriminative contrastive loss between positive and negative reasoning traces, conceptually parallel to our sufficiency/comprehensiveness regularizers.
+However, RAFT targets free-text reasoning in LLMs rather than extractive rationales on ERASER.
+
+Our work differs from all of the above by \textbf{directly optimizing ERASER's own faithfulness criteria} (sufficiency + comprehensiveness) as training objectives, using a differentiable rationale extractor that requires no gold rationale supervision.
+
+\section{Differentiable Token Selection}
+\label{sec:rw-gumbel}
+
+The Gumbel-Softmax trick~\cite{jang2017gumbel,maddison2017concrete} enables differentiable sampling from discrete distributions.
+Recent work (PATCH~\cite{patch2025gumbel}) has demonstrated Gumbel-Softmax for learnable binary masks at scale in LLMs with progressive temperature annealing, validating the approach for our rationale extractor.
 
 \chapter{Method}
 \label{ch:method}
