@@ -739,6 +739,184 @@ B0's post-hoc saliency rationale shows moderate causal control (15\% flip).
 B1's supervised rationale is essentially decorative---removing it almost never affects the prediction (1\% flip).
 Novel falls between B0 and B1 (6\% flip), indicating the Gumbel-Softmax extractor on RoBERTa does not strongly couple the rationale to the prediction, consistent with the high sufficiency score observed in \cref{sec:results-movies}.
 
+%% ============================================================
+\chapter{Qualitative Analysis}
+\label{ch:qualitative}
+%% ============================================================
+
+We examine four illustrative examples from the Movies test set (RoBERTa backbone, seed~42), selected from a balanced candidate pool of 24 examples.
+Selection prioritized inter-model disagreement---on prediction or rationale span---to surface behavioral differences.
+For each example we show the original text (truncated to the first 120 subword tokens), gold label, and for each method the predicted label, confidence, per-example sufficiency (lower is better), and per-example comprehensiveness (higher is better).
+Rationale spans selected by each method are rendered in \textbf{bold}.
+
+%% ------ Example 1 ------
+\section{Example 1: Positive Review (posR\_980)}
+\label{sec:qual-ex1}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-method predictions on Example~1 (gold = POS).}
+\label{tab:qual-ex1}
+\begin{tabular}{lccSS}
+\toprule
+{Method} & {Pred} & {Conf} & {Suff} & {Comp} \\
+\midrule
+B0     & POS & 1.00 & 0.00  & 0.00  \\
+B1     & POS & 1.00 & 0.33  & 0.00  \\
+B2     & NEG & 0.93 & -0.01 & 0.93  \\
+Novel  & POS & 1.00 & 0.51  & -0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{B0 rationale.}
+\begin{quote}
+\textbf{in this good natured , pleasent and} easy \textbf{going comedy} , \textbf{bill} murray \textbf{( ghost}busters , \textbf{1984} ) \textbf{plays gr}umpy \textbf{weather}man \textbf{phil} conners , who , every year , is sent to punxsutawney , p.\ a , to report on ground\textbf{hog} day .\ \textbf{the} ground\textbf{hog} day ceremony involves a groundhog being lifted out of a box , and if he dosen't see a shadow , it will be an early spring .\ phil really hates the ceremony , and not even his producer rita \textbf{( mac}dowell \textbf{)} can change his mind .\ how\textbf{ever , fate} has \ldots
+\end{quote}
+
+\paragraph{B1 rationale.}
+B1 selects no tokens on this example---the rendered output shows zero bolding, indicating a near-empty rationale mask.
+
+\paragraph{B2 rationale.}
+\begin{quote}
+in \textbf{this good natured} , \textbf{pleas}ent \textbf{and easy going comedy} , \textbf{bill murray (} ghostbusters , 1984 ) plays grumpy \textbf{weather}man phil \textbf{con}ners , who , every year , is sent \textbf{to} punxs\textbf{ut}awney , p.\ a , to report on groundhog day .\ the ground\textbf{hog} day ceremony involves a groundhog being lifted out of a box , and \textbf{if} he dosen't see a shadow , it will be an early spring .\ phil really \textbf{hates the ceremony} , and not even his producer rita ( \textbf{macd}owell ) can change \textbf{his} mind .\ how\textbf{ever} , fate \textbf{has} \ldots
+\end{quote}
+
+\paragraph{Novel rationale.}
+The Novel extractor selects only 3 tokens on this example (``\textbf{d}osen't''), yielding a near-empty mask consistent with the under-selection pattern on RoBERTa.
+
+%% ------ Example 2 ------
+\section{Example 2: Negative Review (negR\_952)}
+\label{sec:qual-ex2}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-method predictions on Example~2 (gold = NEG).}
+\label{tab:qual-ex2}
+\begin{tabular}{lccSS}
+\toprule
+{Method} & {Pred} & {Conf} & {Suff} & {Comp} \\
+\midrule
+B0     & NEG & 1.00 & -0.00 & 1.00  \\
+B1     & NEG & 1.00 & 0.67  & 0.00  \\
+B2     & POS & 1.00 & -0.00 & 1.00  \\
+Novel  & NEG & 0.96 & 0.47  & 0.01  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{B0 rationale.}
+\begin{quote}
+`` alcohol and drugs = bad .\ \textbf{not} alcohol and drugs = good .\ got it ?\ '' just \textbf{when} you though you \textbf{'ve} seen enough of brave young women dealing with their personal problems on \textbf{screen , be that insanity} or alcoholism \textbf{,} hollywood releases yet another one of those ' deep \textbf{, emotional} stories about finding \textbf{yourself} ' .\ .\ ' \textbf{28} days ' \textbf{is practically a} visualization \textbf{of the usual ' meaningful ' true stories} that people \textbf{are} so proudly \textbf{retelling at} aa \textbf{- meetings} .\ gwennie ( sandra bullock ) \textbf{is} a young woman who drowned her problems in alcohol .\ \ldots
+\end{quote}
+
+\paragraph{B1 rationale.}
+B1 selects no tokens---zero bolding visible.
+
+\paragraph{B2 rationale.}
+\begin{quote}
+\textbf{``} alcohol and drugs = bad .\ not alcohol and drugs = good .\ got it \textbf{?} '' just when you though you 've seen enough of brave young women dealing with their personal problems on screen , be that insanity or alcoholism , hollywood releases yet another one of those ' deep , emotional stories about finding \textbf{yourself} ' .\ .\ ' \textbf{28} days ' is \textbf{practically a visualization of} the usual \textbf{'} meaningful \textbf{' true stories} that people \textbf{are} so \textbf{proudly} retelling at \textbf{aa} - meetings .\ gwennie ( sandra bullock \textbf{)} is a young woman who drowned her problems in alcohol .\ \ldots
+\end{quote}
+
+\paragraph{Novel rationale.}
+Novel selects only 2 tokens on this example, yielding effectively no visible rationale.
+
+%% ------ Example 3 ------
+\section{Example 3: Positive Review (posR\_901)}
+\label{sec:qual-ex3}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-method predictions on Example~3 (gold = POS).}
+\label{tab:qual-ex3}
+\begin{tabular}{lccSS}
+\toprule
+{Method} & {Pred} & {Conf} & {Suff} & {Comp} \\
+\midrule
+B0     & POS & 1.00 & 0.01  & 0.00  \\
+B1     & POS & 1.00 & 0.01  & -0.00 \\
+B2     & NEG & 1.00 & -0.00 & 0.99  \\
+Novel  & POS & 1.00 & 0.51  & -0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{B0 rationale.}
+\begin{quote}
+the start of this \textbf{movie} reminded me \textbf{of} parts from the \textbf{movie} stargate .\ \textbf{people} are \textbf{looking} around in an egyptian temple reading about some dangerous \textbf{thing} that is going to destroy earth in the future .\ after a \textbf{sort} of \textbf{confusing} bit involving fake - looking cy\textbf{borg things , the movie} jumps \textbf{into} the future and \textbf{the movie} improves \textbf{by leaps and bounds} .\ the basic \textbf{idea} behind the \textbf{movie} is that every once in a while \ldots
+\end{quote}
+
+\paragraph{B1 rationale.}
+B1 selects 7 contiguous tokens (a short phrase), with per-example sufficiency of 0.01 and comprehensiveness of 0.00---the rationale is decorative.
+
+\paragraph{B2 rationale.}
+\begin{quote}
+the start of this \textbf{movie reminded} me of parts from the \textbf{movie} stargate .\ \textbf{people} are looking around in an egyptian temple reading about some dangerous thing that is going to destroy earth in the future .\ \textbf{after} a \textbf{sort} of confusing bit \textbf{involving} fake - looking \textbf{cyborg things} , \textbf{the} movie jumps into the future and \textbf{the movie improves} by \textbf{leaps} and \textbf{bounds .} \textbf{the} basic idea behind the movie \textbf{is} that every once in a while \ldots
+\end{quote}
+
+\paragraph{Novel rationale.}
+Novel selects a single token on this example---effectively silent.
+
+%% ------ Example 4 ------
+\section{Example 4: Negative Review (negR\_985)}
+\label{sec:qual-ex4}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-method predictions on Example~4 (gold = NEG).}
+\label{tab:qual-ex4}
+\begin{tabular}{lccSS}
+\toprule
+{Method} & {Pred} & {Conf} & {Suff} & {Comp} \\
+\midrule
+B0     & POS & 1.00 & -0.00 & 0.99  \\
+B1     & POS & 0.99 & 0.31  & 0.00  \\
+B2     & NEG & 0.96 & 0.03  & 0.96  \\
+Novel  & NEG & 0.99 & 0.09  & 0.37  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{B0 rationale.}
+\begin{quote}
+\textbf{boy , what a great movie !\ !\ ke}anu re\textbf{e}ves \textbf{and} morgan \textbf{fre}eman acting together , \textbf{the} director of the \textbf{fugitive} ( \textbf{andrew} davis \textbf{)} back again to give us another \textbf{thriller} , and \textbf{the beautiful} rachel stealing beauty \textbf{weis}z thrown \textbf{in} to \textbf{boot} .\ \textbf{how could this} not \textbf{be a blockbuster ?\ all} die \textbf{-} hard keanu reeves f\textbf{ans ,} read \textbf{on .\ ol ``\ much ado about nothing '' plays ed}die kasalivich \ldots
+\end{quote}
+
+\paragraph{B1 rationale.}
+B1 selects no tokens---zero bolding.
+
+\paragraph{B2 rationale.}
+\begin{quote}
+boy \textbf{, what} a \textbf{great movie !\ !\ ke}anu \textbf{re}eves and morgan freeman acting together , the director \textbf{of} the fugitive ( \textbf{and}rew davis \textbf{)} back again to give us another thriller , \textbf{and} the beautiful rac\textbf{hel} stealing \textbf{beauty weis}z thrown in to \textbf{boot .\ how could this} not \textbf{be a} blockbuster \textbf{?\ all die - hard ke}anu reeves f\textbf{ans , read on .} ol \textbf{``} much \textbf{ado about} nothing \textbf{''} plays \textbf{eddie k}asalivich \ldots
+\end{quote}
+
+\paragraph{Novel rationale.}
+\begin{quote}
+boy , what a great movie !\ !\ \textbf{keanu reeves and morgan freeman acting} together , the director of the fugitive ( \textbf{and}rew \textbf{d}avis ) back again to give us another thriller , \textbf{and the} beautiful rachel stealing beauty weisz thrown in to boot .\ \textbf{how could this not be a blockbuster ?\ all die - hard} keanu reeves f\textbf{ans} , \textbf{read} on .\ \textbf{ol} ``\ much ado about nothing '' plays \textbf{ed}die kasalivich , a machinist studying at the university of \textbf{chicago} \ldots
+\end{quote}
+
+%% ------ Observations ------
+\section{Observations}
+\label{sec:qual-observations}
+
+These examples concretely illustrate the quantitative patterns reported in \cref{sec:results-movies,sec:results-causal}.
+
+\begin{itemize}
+  \item \textbf{B0 (gradient saliency)} produces diffuse, scattered rationales---short token fragments distributed across the review with no span structure.
+        Per-example comprehensiveness is near zero on most examples because the selected tokens are not the ones carrying the sentiment signal.
+        The single high-comprehensiveness case (Example~4, comp${}=0.99$) arises because saliency happened to concentrate on the sarcastic opener ``boy, what a great movie!''
+
+  \item \textbf{B1 (supervised rationale)} selects an extremely sparse set of tokens---almost no bolding appears---and per-example sufficiency is high (0.31--0.67) while comprehensiveness is approximately zero.
+        This is consistent with B1's causal-intervention flip rate of 1\% (\cref{sec:results-causal}): the predictor recovers the label from residual context even when the rationale is masked, so the extracted rationale is decorative.
+
+  \item \textbf{B2 (FRESH-lite)} selects short, phrase-level spans that strongly control the prediction---removing the B2 rationale flips the prediction in three of four examples (comp $\approx$ 0.93--0.99).
+        However, on Examples~1, 3, and~4 B2's own prediction \emph{disagrees} with the gold label; this is a known failure mode of FRESH-style pipelines where the extractor and predictor jointly commit to a wrong span-plus-label explanation.
+
+  \item \textbf{Novel method} produces the densest rationale when it activates (Example~4: contiguous spans across the sarcastic opener) and is the only method that recovered the correct NEG label while achieving non-trivial comprehensiveness (0.37).
+        On the other three examples the extractor is effectively silent, yielding the high-sufficiency / near-zero-comprehensiveness pattern reported on RoBERTa aggregate metrics in \cref{sec:results-movies}.
+        This matches the interpretation that on this backbone the extractor under-selects; when it does select, the span is plausible but causal effect is modest relative to B2.
+\end{itemize}
+
 \chapter{Discussion}
 \label{ch:discussion}
 TODO

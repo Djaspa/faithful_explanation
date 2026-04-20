@@ -11,11 +11,11 @@ Source of truth: `notes/experiment-report.md` (v0.6). Do NOT rewrite content; po
 
 - [x] **Port Abstract** — `notes/experiment-report.md` Abstract → `thesis_wip.tex` `\begin{abstract}`. Keep TL;DR numbers exact.
 - [x] **Port Chapter 1 Introduction** — frame gap (accuracy ≫ sufficiency), thesis statement, contributions list.
-- [ ] **Port Chapter 2 Related Work** — group citations (faithfulness metrics, rationale extractors, ERASER, contrastive methods). Add every cite to `references.bib` with stable keys. Verify each key resolves on build.
-- [ ] **Port Chapter 3 Method** — formal objective `L = L_pred + λ_s·L_suff + λ_c·L_comp + λ_r·L_sparsity + λ_k·L_contiguity`. Use `amsmath` + `align`. Include Gumbel-Softmax extractor equations + three-view forward pass pseudocode (`algorithm`/`algpseudocode`).
-- [ ] **Port Chapter 4 Experimental Setup** — datasets (Movies/BoolQ/e-SNLI-50% table), backbones (RoBERTa-base, Qwen2.5-0.5B+LoRA r=16/α=32), training hyperparams, evaluation protocol, success gate definition.
-- [ ] **Port Chapter 5 Results** — subsections §5.1 main, §5.2.1 Movies, §5.2.2 BoolQ, §5.2.4 Statistical Uncertainty (bootstrap CI), §5.4 Causal Tests. Use `booktabs` + `siunitx` `S` columns for metric cells. Convert markdown tables via generator script (see next P0).
-- [ ] **Port Chapter 6 Qualitative Examples** — 4 examples from `outputs/qualitative_examples.json`. Render bolded-span rationales as `\textbf{...}` inside `quote` or `lstlisting`. Figure/table caption per example.
+- [x] **Port Chapter 2 Related Work** — group citations (faithfulness metrics, rationale extractors, ERASER, contrastive methods). Add every cite to `references.bib` with stable keys. Verify each key resolves on build.
+- [x] **Port Chapter 3 Method** — formal objective `L = L_pred + λ_s·L_suff + λ_c·L_comp + λ_r·L_sparsity + λ_k·L_contiguity`. Use `amsmath` + `align`. Include Gumbel-Softmax extractor equations + three-view forward pass pseudocode (`algorithm`/`algpseudocode`).
+- [x] **Port Chapter 4 Experimental Setup** — datasets (Movies/BoolQ/e-SNLI-50% table), backbones (RoBERTa-base, Qwen2.5-0.5B+LoRA r=16/α=32), training hyperparams, evaluation protocol, success gate definition.
+- [x] **Port Chapter 5 Results** — subsections §5.1 main, §5.2.1 Movies, §5.2.2 BoolQ, §5.2.4 Statistical Uncertainty (bootstrap CI), §5.4 Causal Tests. Use `booktabs` + `siunitx` `S` columns for metric cells. Convert markdown tables via generator script (see next P0).
+- [x] **Port Chapter 6 Qualitative Examples** — 4 examples from `outputs/qualitative_examples.json`. Render bolded-span rationales as `\textbf{...}` inside `quote` or `lstlisting`. Figure/table caption per example.
 - [ ] **Port Chapter 7 Discussion** — §8.1 backbone dependence, §8.2 causal findings, §8.3 limitations, §8.4 future work.
 - [ ] **Chapter 8 Conclusion** — 1-page summary: contributions, key finding (novel method is backbone-dependent), when to prefer novel vs B2.
 - [ ] **Write `scripts/export_latex_tables.py`** — read `outputs/eval_results.json`, `outputs/bootstrap_ci.json`, `outputs/causal_results.json`. Emit `outputs/tables/*.tex` (`\input{}`-able) using `booktabs` + `siunitx`. One file per table. Bold winners, CI in second row or parenthesized.
