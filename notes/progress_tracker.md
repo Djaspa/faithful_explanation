@@ -55,3 +55,4 @@
 
 ### 2026-04-20
 - **Ported Chapter 6 Qualitative Analysis** — 4 examples from `outputs/qualitative_examples.json` rendered with `\textbf{}` rationale spans inside `quote` environments. Per-example metrics tables (booktabs+siunitx S columns). Observations section ties qualitative patterns to §5 quantitative findings. Fixed `sec:causal-tests` → `sec:results-causal` label mismatch. Build clean — 29 pages, zero undefined refs.
+- **Ported Chapter 7 Discussion** — §7.1 Strengths (6 paragraphs: faithfulness balance, no supervision, differentiable extractor, info-theoretic constraint, NAOPC, causal hierarchy), §7.2 Limitations (8 paragraphs: backbone dependence, B2 collapse, BoolQ truncation, compute, encoder focus, token-level only, ERASER age, perturbation OOD), §7.3 Future Work (6 items). Added `parcalabescu2024ccshap` bib entry. Used `\textcite` (not `\citet`) for biblatex compat. Build clean.

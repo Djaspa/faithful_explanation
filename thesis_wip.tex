@@ -917,9 +917,80 @@ These examples concretely illustrate the quantitative patterns reported in \cref
         This matches the interpretation that on this backbone the extractor under-selects; when it does select, the span is plausible but causal effect is modest relative to B2.
 \end{itemize}
 
+%% ============================================================
 \chapter{Discussion}
 \label{ch:discussion}
-TODO
+%% ============================================================
+
+\section{Strengths}
+\label{sec:discussion-strengths}
+
+\paragraph{Best faithfulness balance on Movies/Qwen.}
+Among high-accuracy models ($>$90\%), Novel/Qwen achieves the lowest sufficiency (0.17--0.19) while simultaneously achieving the highest comprehensiveness (0.26--0.27).
+This is the only method that scores well on \emph{both} metrics, validating the three-view training approach.
+
+\paragraph{No gold rationale supervision required.}
+Unlike B1, the novel method learns rationale masks end-to-end via Gumbel-Softmax~\cite{jang2017gumbel}, making it applicable to any task without human annotation.
+
+\paragraph{Fully differentiable extractor.}
+The Gumbel-Softmax straight-through estimator avoids the high-variance REINFORCE training of \textcite{lei2016rationalizing}, enabling stable end-to-end optimization.
+
+\paragraph{Information-theoretic training constraint.}
+Three-view training enforces that the rationale must be sufficient \emph{and} the complement must be uninformative---directly optimizing ERASER's own faithfulness criteria~\cite{deyoung2020eraser} as training objectives.
+
+\paragraph{Reliable cross-model comparison via NAOPC.}
+Adopting Normalized AOPC~\cite{edin2025naopc} addresses known unreliability of raw perturbation metrics across models with different confidence calibrations.
+
+\paragraph{Causal tests reveal faithfulness hierarchy.}
+The causal intervention experiments (\cref{sec:results-causal}) establish a clear ordering: B2 (faithful-by-construction) $>$ B0 (post-hoc saliency) $>$ Novel $>$ B1 (supervised rationale).
+B1's supervised rationale is essentially decorative (1\% intervention flip rate), while B2's is genuinely causal (36\% flip rate).
+This validates causal testing as a complementary evaluation axis beyond perturbation metrics.
+
+\section{Limitations}
+\label{sec:discussion-limitations}
+
+\paragraph{Backbone-dependent behaviour.}
+The novel method shows strong balanced faithfulness on Qwen but exhibits a B1-like pattern on RoBERTa (high sufficiency, low comprehensiveness).
+Causal intervention tests confirm this: Novel's rationale has only 6\% intervention flip rate on RoBERTa versus B2's 36\%, indicating the Gumbel-Softmax extractor does not strongly couple the rationale to the prediction on this backbone.
+A plausible explanation is that bidirectional attention allows the complement view to still extract signal through positional cues, undermining the comprehensiveness loss.
+
+\paragraph{B2 collapse on decoder-only backbone.}
+FRESH-lite degrades severely on Qwen (56--61\% accuracy, near random), suggesting the two-phase pipeline is fragile with decoder-only architectures.
+This limits the baseline comparison space on Qwen.
+
+\paragraph{BoolQ near-random accuracy.}
+All methods achieve only 62--68\% accuracy on BoolQ (random baseline: 50\%), likely because 512-token truncation loses critical evidence in BoolQ's long passages (average 3,650 tokens).
+
+\paragraph{Compute constraints.}
+Single seed for BoolQ cells; e-SNLI deferred.
+Results may have higher variance than ideal, partially mitigated by bootstrap CIs and 2 seeds on Movies headline cells.
+
+\paragraph{Encoder focus.}
+RoBERTa-base is the primary backbone.
+While Qwen2.5-0.5B provides a decoder-only data point, larger LLMs (7B+) remain untested.
+
+\paragraph{Token-level rationales only.}
+Our method extracts token-level binary masks; sentence-level or free-text explanations are not addressed.
+
+\paragraph{ERASER benchmark age.}
+ERASER dates to 2020 and uses relatively simple NLP tasks.
+Modern faithfulness concerns (long-context reasoning, multi-step QA) may require different benchmarks, though no newer benchmark with comparable rationale annotations exists.
+
+\paragraph{Perturbation metric limitations.}
+Sufficiency and comprehensiveness involve out-of-distribution inputs (masked text) that may not reflect natural input distributions~\cite{parcalabescu2024ccshap}.
+We partially mitigate this with causal intervention tests that avoid token-level masking.
+
+\section{Future Work}
+\label{sec:future-work}
+
+\begin{enumerate}
+  \item \textbf{Scale to larger LLMs.} Apply the three-view faithfulness loss to 7B+ models with LoRA. The method is architecture-agnostic by design.
+  \item \textbf{Free-text explanation faithfulness.} Extend beyond extractive rationales to regularize chain-of-thought explanations using reasoning-discriminative losses.
+  \item \textbf{Full ERASER suite.} Evaluate on all 7 ERASER datasets (FEVER, Evidence Inference, CoS-E, MultiRC).
+  \item \textbf{Non-perturbation faithfulness metrics.} Adopt CC-SHAP~\cite{parcalabescu2024ccshap} for complementary validation without out-of-distribution masking.
+  \item \textbf{Multi-seed robustness.} Full 3+ seed evaluation on all cells.
+  \item \textbf{Deployment study.} Test whether improved faithfulness metrics translate to improved human trust and debugging efficiency in practice.
+\end{enumerate}
 
 \chapter{Conclusion}
 \label{ch:conclusion}

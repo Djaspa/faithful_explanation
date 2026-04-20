@@ -16,7 +16,7 @@ Source of truth: `notes/experiment-report.md` (v0.6). Do NOT rewrite content; po
 - [x] **Port Chapter 4 Experimental Setup** — datasets (Movies/BoolQ/e-SNLI-50% table), backbones (RoBERTa-base, Qwen2.5-0.5B+LoRA r=16/α=32), training hyperparams, evaluation protocol, success gate definition.
 - [x] **Port Chapter 5 Results** — subsections §5.1 main, §5.2.1 Movies, §5.2.2 BoolQ, §5.2.4 Statistical Uncertainty (bootstrap CI), §5.4 Causal Tests. Use `booktabs` + `siunitx` `S` columns for metric cells. Convert markdown tables via generator script (see next P0).
 - [x] **Port Chapter 6 Qualitative Examples** — 4 examples from `outputs/qualitative_examples.json`. Render bolded-span rationales as `\textbf{...}` inside `quote` or `lstlisting`. Figure/table caption per example.
-- [ ] **Port Chapter 7 Discussion** — §8.1 backbone dependence, §8.2 causal findings, §8.3 limitations, §8.4 future work.
+- [x] **Port Chapter 7 Discussion** — §8.1 backbone dependence, §8.2 causal findings, §8.3 limitations, §8.4 future work.
 - [ ] **Chapter 8 Conclusion** — 1-page summary: contributions, key finding (novel method is backbone-dependent), when to prefer novel vs B2.
 - [ ] **Write `scripts/export_latex_tables.py`** — read `outputs/eval_results.json`, `outputs/bootstrap_ci.json`, `outputs/causal_results.json`. Emit `outputs/tables/*.tex` (`\input{}`-able) using `booktabs` + `siunitx`. One file per table. Bold winners, CI in second row or parenthesized.
 - [ ] **Write `scripts/export_figures.py`** — generate from JSON: (1) sufficiency-accuracy Pareto scatter, (2) AOPC curves per method, (3) causal intervention bar chart. Save PDF + PNG to `outputs/figures/`. Use matplotlib, one figure per call, tight_layout, color-blind-safe palette.
