@@ -546,6 +546,7 @@ This configuration achieved both the highest validation accuracy (91.0\%) and th
 
 Movies results are the mean of seeds 42 and 1337; BoolQ results are seed~42 (single seed).
 BoolQ test set subsampled to 500 examples (seed~42) due to evaluation cost.
+\Cref{fig:pareto} visualizes the accuracy--sufficiency trade-off; \cref{fig:aopc} shows AOPC metrics.
 
 \subsection{MovieReviews (Sentiment)}
 \label{sec:results-movies}
@@ -572,6 +573,20 @@ BoolQ test set subsampled to 500 examples (seed~42) due to evaluation cost.
   \end{tabular}%
   }
 \end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{outputs/figures/pareto_suff_acc.pdf}
+  \caption{Accuracy vs.\ sufficiency on MovieReviews. Lower sufficiency at comparable accuracy indicates a more faithful rationale. Novel/Qwen (orange diamonds) achieves the best trade-off among high-accuracy models.}
+  \label{fig:pareto}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{outputs/figures/aopc_bars.pdf}
+  \caption{AOPC metrics on MovieReviews (seed-averaged). Lower AOPC-Suff and higher AOPC-Comp indicate better faithfulness.}
+  \label{fig:aopc}
+\end{figure}
 
 \subsection{BoolQ (QA)}
 \label{sec:results-boolq}
@@ -673,6 +688,7 @@ Movies CIs are reported on seed~42 ($n=199$ test examples); BoolQ CIs use the 50
 \label{sec:results-causal}
 
 Evaluated on MovieReviews / RoBERTa-base / seed~42 (199 test examples).
+\Cref{fig:causal} provides a visual summary.
 
 \subsection{Early Answering Probe}
 
@@ -738,6 +754,13 @@ B2 dominates: removing its rationale flips 36\% of predictions with a 0.35 proba
 B0's post-hoc saliency rationale shows moderate causal control (15\% flip).
 B1's supervised rationale is essentially decorative---removing it almost never affects the prediction (1\% flip).
 Novel falls between B0 and B1 (6\% flip), indicating the Gumbel-Softmax extractor on RoBERTa does not strongly couple the rationale to the prediction, consistent with the high sufficiency score observed in \cref{sec:results-movies}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{outputs/figures/causal_bars.pdf}
+  \caption{Causal intervention metrics on MovieReviews (RoBERTa, seed~42). B2 dominates all three causal tests; Novel shows weak causal coupling on this backbone.}
+  \label{fig:causal}
+\end{figure}
 
 %% ============================================================
 \chapter{Qualitative Analysis}
