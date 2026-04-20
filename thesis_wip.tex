@@ -992,9 +992,37 @@ We partially mitigate this with causal intervention tests that avoid token-level
   \item \textbf{Deployment study.} Test whether improved faithfulness metrics translate to improved human trust and debugging efficiency in practice.
 \end{enumerate}
 
+%% ============================================================
 \chapter{Conclusion}
 \label{ch:conclusion}
-TODO
+%% ============================================================
+
+This thesis investigated whether training-time faithfulness regularization can close the gap between task accuracy and explanation faithfulness on the ERASER benchmark.
+We proposed a novel multi-objective training loss combining sufficiency, comprehensiveness, sparsity, and contiguity regularizers with a fully differentiable Gumbel-Softmax rationale extractor, requiring no gold rationale annotations.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item A \textbf{three-view training objective} that directly optimizes ERASER's faithfulness criteria during training, avoiding the accuracy--faithfulness trade-off inherent in post-hoc methods.
+  \item A \textbf{differentiable token-level extractor} based on Gumbel-Softmax straight-through estimation, enabling stable end-to-end optimization without REINFORCE.
+  \item \textbf{Systematic evaluation} across 2 ERASER tasks, 2 architecture families (encoder and decoder-only with LoRA), 3 baselines, and 3 complementary causal intervention tests.
+  \item Adoption of \textbf{Normalized AOPC}~\cite{edin2025naopc} for reliable cross-model comparison---the first application of this normalization to ERASER.
+\end{enumerate}
+
+\paragraph{Key finding: backbone dependence.}
+On MovieReviews with Qwen2.5-0.5B, the novel method achieves the best faithfulness balance among high-accuracy models: sufficiency of 0.180 (9~pts better than B0) and comprehensiveness of 0.264 (10~pts better than B0), while maintaining 91.2\% accuracy.
+On RoBERTa-base, however, the method exhibits a sufficiency-dominated collapse---the extractor under-selects tokens and the predictor relies on residual context, yielding only 6\% causal intervention flip rate versus B2's 36\%.
+This backbone dependence is the central empirical finding: bidirectional attention appears to allow information leakage through the complement view, undermining the comprehensiveness loss.
+
+\paragraph{When to prefer which method.}
+\begin{itemize}
+  \item \textbf{Novel method:} preferred when using decoder-only backbones (LoRA-adapted LLMs) where no gold rationales are available and balanced sufficiency--comprehensiveness is desired.
+  \item \textbf{B2 (FRESH-lite):} preferred when using encoder backbones where maximal causal faithfulness is required and moderate accuracy loss is acceptable. B2 achieves 36\% causal flip rate but suffers label disagreement on 3/4 qualitative examples.
+  \item \textbf{B0 (post-hoc saliency):} adequate when faithfulness is informational rather than safety-critical; simplest to deploy.
+\end{itemize}
+
+\paragraph{Outlook.}
+The backbone-dependent pattern motivates architecture-specific investigation: why does causal masking (decoder-only) help the comprehensiveness loss succeed where bidirectional attention (encoder) does not?
+Scaling to 7B+ models with LoRA, extending to free-text chain-of-thought explanations, and evaluating on the full ERASER suite are natural next steps toward training-time faithfulness as a standard component of responsible NLP systems.
 
 \printbibliography
 
