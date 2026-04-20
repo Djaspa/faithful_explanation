@@ -19,7 +19,7 @@ Source of truth: `notes/experiment-report.md` (v0.6). Do NOT rewrite content; po
 - [x] **Port Chapter 7 Discussion** — §8.1 backbone dependence, §8.2 causal findings, §8.3 limitations, §8.4 future work.
 - [x] **Chapter 8 Conclusion** — 1-page summary: contributions, key finding (novel method is backbone-dependent), when to prefer novel vs B2.
 - [x] **Write `scripts/export_latex_tables.py`** — read `outputs/eval_results.json`, `outputs/bootstrap_ci.json`, `outputs/causal_results.json`. Emit `outputs/tables/*.tex` (`\input{}`-able) using `booktabs` + `siunitx`. One file per table. Bold winners, CI in second row or parenthesized.
-- [ ] **Write `scripts/export_figures.py`** — generate from JSON: (1) sufficiency-accuracy Pareto scatter, (2) AOPC curves per method, (3) causal intervention bar chart. Save PDF + PNG to `outputs/figures/`. Use matplotlib, one figure per call, tight_layout, color-blind-safe palette.
+- [x] **Write `scripts/export_figures.py`** — generate from JSON: (1) sufficiency-accuracy Pareto scatter, (2) AOPC curves per method, (3) causal intervention bar chart. Save PDF + PNG to `outputs/figures/`. Use matplotlib, one figure per call, tight_layout, color-blind-safe palette.
 - [ ] **Wire tables/figures into chapters** — replace inline LaTeX with `\input{outputs/tables/xxx.tex}` and `\includegraphics{outputs/figures/xxx.pdf}`. Add labels `tab:main_movies`, `fig:pareto`, etc. Use `\cref{}` for refs.
 
 ## P1 — LaTeX Build Hygiene
