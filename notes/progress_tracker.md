@@ -66,3 +66,4 @@
 - **P1: Fix all undefined references** — Audited build log: zero `Warning` lines. All `\cite{}` keys resolve. No bare `\ref{}` found — all use `\cref{}`. Nothing to fix.
 - **P1: biblatex key audit** — 19 keys used in thesis, 31 in bib. Pruned 12 unused seed entries (lyu2024survey, lanham2023measuring, hsieh2023distilling, paul2024causal, mips2024, chen2023ec, zheng2024causal, jacovi2023faithfulness, xie2024faithlm, towardstransparent2024, walkthetalk2025, selfexplanations2024). Now 19/19 exact match. Build clean.
 - **P1: Figure/table numbering + captions audit** — All 21 floats (1 algorithm, 3 figures, 17 tables) have caption + label. Zero bare `\ref{}` found — all use `\cref{}`. Build clean, no warnings.
+- **P2: Write README.md** — Project blurb, requirements (Python 3.10+, uv, CUDA/MPS, BasicTeX), quickstart, project structure, phase-by-phase reproduction commands, key results summary, links to docs.
