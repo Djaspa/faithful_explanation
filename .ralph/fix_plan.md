@@ -25,7 +25,7 @@ Source of truth: `notes/experiment-report.md` (v0.6). Do NOT rewrite content; po
 ## P1 — LaTeX Build Hygiene
 
 - [x] **Verify build succeeds end-to-end** — `latexmk -pdf thesis_wip.tex` must exit 0 with no undefined refs / missing cites. Log any missing `.sty` packages; list in README for user to `sudo tlmgr install`. Do NOT run sudo from agent.
-- [ ] **Fix all undefined references** — every `\ref{}`/`\cite{}` resolves. Grep build log for `LaTeX Warning: Reference` and `Citation`.
+- [x] **Fix all undefined references** — every `\ref{}`/`\cite{}` resolves. Grep build log for `LaTeX Warning: Reference` and `Citation`.
 - [ ] **biblatex key audit** — every citation key in `thesis_wip.tex` matches a `references.bib` entry. Prune unused entries (`biber --tool --output-file=refs_used.bib`).
 - [ ] **Figure/table numbering + captions** — every float has caption + label. `\cref` used consistently; no bare `\ref`.
 

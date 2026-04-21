@@ -63,3 +63,4 @@
 
 ### 2026-04-21
 - **P1: Verified build succeeds end-to-end** — Clean rebuild from scratch (`latexmk -C` then `latexmk -pdf`). Exit 0, 34 pages, 425KB PDF. Zero undefined refs, zero missing citations, zero LaTeX errors. Only benign biblatex info messages (optional `.dbx`/`.cfg` files). No missing `.sty` packages.
+- **P1: Fix all undefined references** — Audited build log: zero `Warning` lines. All `\cite{}` keys resolve. No bare `\ref{}` found — all use `\cref{}`. Nothing to fix.
