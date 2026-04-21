@@ -70,3 +70,4 @@
 - **P2: Write scripts/reproduce.sh** — Smoke repro script: trains all 4 methods on Movies/RoBERTa seed 42, runs eval_quick + export. Uses `set -euo pipefail`, `OMP_NUM_THREADS=4`. Syntax verified.
 - **P2: Pin env** — Committed `uv.lock` (5843 lines). Added "Tested Environments" table to README: RTX 3090 CUDA 12.x (training), Apple Silicon MPS macOS 15 (eval), PyTorch 2.11.0.
 - **P2: Git tag** — Created `v0.1-thesis-pilot` annotated tag. Build verified clean (34pp, zero undefined refs/cites). Tag local-only — push pending user confirmation.
+- **P3: Add tests for novel method** — Wrote `tests/test_novel_method.py` with 15 tests across 5 classes: three-view forward pass shapes (7), Gumbel gradient flow (3), loss non-negativity (2), temperature annealing (2), eval rationale extraction (1). All 15 pass.
