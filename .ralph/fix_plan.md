@@ -32,7 +32,7 @@ Source of truth: `notes/experiment-report.md` (v0.6). Do NOT rewrite content; po
 ## P2 — Reproducibility Package (Phase 9)
 
 - [x] **Write `README.md`** (currently empty) — project blurb, requirements (Python 3.10+, uv, MPS/CUDA, BasicTeX for thesis build), quickstart (`uv sync`, `uv run pytest`), phase-by-phase reproduction commands referencing `scripts/`. Link `notes/experiment-plan.md` + `notes/experiment-report.md`.
-- [ ] **Write `scripts/reproduce.sh`** — end-to-end smoke reproduction on MovieReviews subset (single seed, 1 method each). Must run on fresh clone after `uv sync`. Set `OMP_NUM_THREADS=4`; use `set -euo pipefail`.
+- [x] **Write `scripts/reproduce.sh`** — end-to-end smoke reproduction on MovieReviews subset (single seed, 1 method each). Must run on fresh clone after `uv sync`. Set `OMP_NUM_THREADS=4`; use `set -euo pipefail`.
 - [ ] **Pin env** — verify `uv.lock` committed. Document GPU/driver versions in README (RTX 3090 CUDA X.Y, macOS MPS).
 - [ ] **Git tag** — after thesis LaTeX builds clean: `git tag -a v0.1-thesis-pilot -m "..."`. Confirm with user before pushing tag.
 - [ ] **Optional HF Hub push** — skip unless user asks.

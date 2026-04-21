@@ -67,3 +67,4 @@
 - **P1: biblatex key audit** — 19 keys used in thesis, 31 in bib. Pruned 12 unused seed entries (lyu2024survey, lanham2023measuring, hsieh2023distilling, paul2024causal, mips2024, chen2023ec, zheng2024causal, jacovi2023faithfulness, xie2024faithlm, towardstransparent2024, walkthetalk2025, selfexplanations2024). Now 19/19 exact match. Build clean.
 - **P1: Figure/table numbering + captions audit** — All 21 floats (1 algorithm, 3 figures, 17 tables) have caption + label. Zero bare `\ref{}` found — all use `\cref{}`. Build clean, no warnings.
 - **P2: Write README.md** — Project blurb, requirements (Python 3.10+, uv, CUDA/MPS, BasicTeX), quickstart, project structure, phase-by-phase reproduction commands, key results summary, links to docs.
+- **P2: Write scripts/reproduce.sh** — Smoke repro script: trains all 4 methods on Movies/RoBERTa seed 42, runs eval_quick + export. Uses `set -euo pipefail`, `OMP_NUM_THREADS=4`. Syntax verified.
