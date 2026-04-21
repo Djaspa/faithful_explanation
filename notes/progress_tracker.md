@@ -60,3 +60,6 @@
 - **Wrote `scripts/export_latex_tables.py`** — Generates 7 `.tex` tables from JSON results: 4 main results (per dataset×backbone, seeds averaged, bold winners, siunitx S columns), 2 bootstrap CI tables (seed 42, mean + [lo, hi]), 1 causal intervention table. Lint clean. Output in `outputs/tables/`.
 - **Wrote `scripts/export_figures.py`** — Generates 3 figure sets (PDF+PNG) from JSON: (1) Pareto scatter suff vs acc (Movies, 2 panels per backbone), (2) AOPC grouped bar chart (Movies, 2 panels), (3) causal intervention bar chart (Movies/RoBERTa). IBM color-blind-safe palette. Lint clean. Output in `outputs/figures/`.
 - **Wired figures into Chapter 5** — Added `\includegraphics` for pareto_suff_acc.pdf (fig:pareto), aopc_bars.pdf (fig:aopc), causal_bars.pdf (fig:causal). Kept hand-crafted inline tables (richer than generated). Added `\cref` cross-references. Build clean — zero undefined refs.
+
+### 2026-04-21
+- **P1: Verified build succeeds end-to-end** — Clean rebuild from scratch (`latexmk -C` then `latexmk -pdf`). Exit 0, 34 pages, 425KB PDF. Zero undefined refs, zero missing citations, zero LaTeX errors. Only benign biblatex info messages (optional `.dbx`/`.cfg` files). No missing `.sty` packages.
