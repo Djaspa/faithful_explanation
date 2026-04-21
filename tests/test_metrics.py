@@ -6,9 +6,6 @@ sparsity loss, and contiguity loss on synthetic known-answer inputs.
 
 import pytest
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from torch.utils.data import DataLoader, TensorDataset
 
 
 # ── Loss function tests ──────────────────────────────────────────────
