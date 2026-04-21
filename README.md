@@ -97,6 +97,17 @@ On MovieReviews with Qwen2.5-0.5B+LoRA, the novel method achieves the best faith
 
 The method is backbone-dependent: RoBERTa shows a sufficiency-dominated collapse pattern. See `notes/experiment-report.md` for full results.
 
+## Tested Environments
+
+| Component | Training (RunPod) | Evaluation (local) |
+|-----------|-------------------|--------------------|
+| GPU | NVIDIA RTX 3090 (24 GB) | Apple Silicon MPS |
+| OS | Ubuntu 22.04 | macOS 15 (Darwin 24.6.0, arm64) |
+| Python | 3.10 | 3.10+ |
+| PyTorch | 2.11.0 (CUDA 12.x) | 2.11.0 (MPS) |
+
+Dependencies are pinned in `uv.lock`. Running `uv sync` reproduces the exact environment.
+
 ## Documentation
 
 - **Experiment plan:** [`notes/experiment-plan.md`](notes/experiment-plan.md)
