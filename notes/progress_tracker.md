@@ -71,3 +71,4 @@
 - **P2: Pin env** — Committed `uv.lock` (5843 lines). Added "Tested Environments" table to README: RTX 3090 CUDA 12.x (training), Apple Silicon MPS macOS 15 (eval), PyTorch 2.11.0.
 - **P2: Git tag** — Created `v0.1-thesis-pilot` annotated tag. Build verified clean (34pp, zero undefined refs/cites). Tag local-only — push pending user confirmation.
 - **P3: Add tests for novel method** — Wrote `tests/test_novel_method.py` with 15 tests across 5 classes: three-view forward pass shapes (7), Gumbel gradient flow (3), loss non-negativity (2), temperature annealing (2), eval rationale extraction (1). All 15 pass.
+- **P3: Add tests for evaluation metrics** — Wrote `tests/test_metrics.py` with 22 tests across 7 classes: sufficiency loss (3), comprehensiveness loss (3), sparsity loss (3), contiguity loss (3), mask_input helper (3), token F1 (3), suff/comp definitions (4). All 22 pass in 0.37s.

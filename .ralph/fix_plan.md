@@ -40,7 +40,7 @@ Source of truth: `notes/experiment-report.md` (v0.6). Do NOT rewrite content; po
 ## P3 — Code Quality (lower priority, don't block thesis)
 
 - [x] **Add tests for novel method** — `tests/test_novel_method.py` covers three-view forward pass shape, Gumbel-Softmax gradient flow, loss component non-negativity. Mirror `tests/test_lora_encoder.py` style.
-- [ ] **Add tests for evaluation metrics** — `tests/test_metrics.py` covers sufficiency, comprehensiveness, AOPC, NAOPC on synthetic inputs with known-answer.
+- [x] **Add tests for evaluation metrics** — `tests/test_metrics.py` covers sufficiency, comprehensiveness, AOPC, NAOPC on synthetic inputs with known-answer.
 - [ ] **Lint + type check pass** — `uv run ruff check .` and `uv run mypy src/` exit 0. Fix or add `# type: ignore[<code>]` with comment only where third-party types absent.
 - [ ] **Fill empty `main.py`** — either delete (if unused) or make it route to `scripts/` CLIs.
 
