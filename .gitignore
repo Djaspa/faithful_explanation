@@ -1,0 +1,44 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# MLflow
+mlflow.db
+mlruns/
+
+# Environment
+.env
+data/
+outputs/
+
+# LaTeX build artifacts (build/ already ignored above)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+
+
+.ralph/
+.vscode/
+.ralphrc
+.codex-config.toml.tmp
+CLAUDE.md

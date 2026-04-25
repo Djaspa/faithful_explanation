@@ -1,0 +1,4 @@
+tracking:
+  uri: sqlite:///mlflow.db  # local SQLite store; change to a remote URI for shared tracking
+  experiment_name: faithful-explanations
+  artifact_location: mlruns/artifacts
