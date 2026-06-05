@@ -24,24 +24,31 @@ def train_epoch(
     device: torch.device,
     max_grad_norm: float = 1.0,
     forward_kwargs: dict | None = None,
+    accum_steps: int = 1,
 ) -> dict[str, float]:
-    """Train for one epoch. Returns dict of average metrics."""
+    """Train for one epoch. Returns dict of average metrics.
+
+    accum_steps > 1 accumulates gradients over that many micro-batches before
+    an optimizer step, emulating a larger effective batch size under tight VRAM.
+    """
     model.train()
     total_loss = 0.0
     correct = 0
     total = 0
     forward_kwargs = forward_kwargs or {}
+    optimizer.zero_grad()
 
-    for batch in tqdm(loader, desc="Train", leave=False):
+    for i, batch in enumerate(tqdm(loader, desc="Train", leave=False)):
         batch = {k: v.to(device) for k, v in batch.items()}
         out = model(**batch, **forward_kwargs)
         loss = out["loss"]
 
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
-        optimizer.step()
-        scheduler.step()
-        optimizer.zero_grad()
+        (loss / accum_steps).backward()
+        if (i + 1) % accum_steps == 0 or (i + 1) == len(loader):
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
+            optimizer.step()
+            scheduler.step()
+            optimizer.zero_grad()
 
         total_loss += loss.item() * batch["labels"].size(0)
         preds = out["logits"].argmax(dim=-1)
@@ -97,6 +104,7 @@ def train(
     run_name: str = "run",
     forward_kwargs: dict | None = None,
     patience: int = 3,
+    accum_steps: int = 1,
 ) -> dict[str, Any]:
     """Full training run with MLflow logging and early stopping.
 
@@ -121,7 +129,9 @@ def train(
 
     model = model.to(device)
     optimizer = AdamW(model.parameters(), lr=lr, weight_decay=0.01)
-    total_steps = len(train_loader) * num_epochs
+    # Optimizer steps per epoch = ceil(micro_batches / accum_steps)
+    steps_per_epoch = -(-len(train_loader) // accum_steps)
+    total_steps = steps_per_epoch * num_epochs
     warmup_steps = int(total_steps * warmup_ratio)
     scheduler = get_linear_schedule_with_warmup(optimizer, warmup_steps, total_steps)
 
@@ -134,7 +144,8 @@ def train(
         t0 = time.time()
 
         train_metrics = train_epoch(
-            model, train_loader, optimizer, scheduler, device, max_grad_norm, forward_kwargs
+            model, train_loader, optimizer, scheduler, device, max_grad_norm,
+            forward_kwargs, accum_steps,
         )
         val_metrics = evaluate(model, val_loader, device, forward_kwargs)
 
